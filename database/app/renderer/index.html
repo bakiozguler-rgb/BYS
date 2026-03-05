@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+  content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>Belge Yönetim Sistemi</header>
+
+<div class="tabs">
+  <button id="tabFiles">Dosyalar</button>
+  <button id="tabFolders">Klasörler</button>
+</div>
+
+<div class="main">
+
+  <!-- DOSYA PANEL -->
+  <aside id="filesPanel">
+    <button id="btnAdd">Dosya Ekle</button>
+    <ul id="fileList"></ul>
+  </aside>
+
+  <!-- KLASÖR PANEL -->
+<aside id="foldersPanel" style="display:none;">
+
+  <button id="btnBackFolder" style="display:none;">⬅ Geri</button>
+
+  <div id="createFolderBox">
+    <input type="text" id="newFolderName" placeholder="Klasör adı" />
+    <button id="confirmCreateFolder">Oluştur</button>
+  </div>
+
+  <ul id="folderList"></ul>
+
+</aside>
+
+</div>
+
+<script src="renderer.js"></script>
+</body>
+</html>

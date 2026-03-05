@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../../styles/toast-styles.css">
+
+<style>
+.sidebar-btn{
+  width:100%;
+  padding:10px;
+  margin-bottom:10px;
+  background:#4CAF50;
+  color:#fff;
+  border:none;
+  border-radius:4px;
+  cursor:pointer;
+  text-align:left;
+}
+.sidebar-btn:hover{background:#45a049;}
+.dropdown{position:relative;margin-bottom:10px;}
+.dropdown-menu{
+  display:none;
+  position:absolute;
+  top:100%;
+  left:0;
+  width:100%;
+  background:#fff;
+  border:1px solid #c5cae9;
+  border-radius:6px;
+  box-shadow:0 6px 20px rgba(26,35,126,0.18);
+  z-index:9999;
+  overflow:hidden;
+  pointer-events:auto;
+}
+.dropdown-menu.show{display:block;}
+.dropdown-item{
+  padding:9px 12px;
+  cursor:pointer;
+  font-size:13px;
+  color:#333;
+  border-bottom:1px solid #f0f0f0;
+  user-select:none;
+}
+.dropdown-item:last-child{border-bottom:none;}
+.dropdown-item:hover{background:#e8eaf6;color:#1a237e;}
+
+/* TAKVIM WIDGET */
+.calendar-widget {
+  background: white;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 15px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.cal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.cal-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.cal-nav {
+  background: #667eea;
+  color: white;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cal-nav:hover {
+  background: #5568d3;
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.cal-weekdays div {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: #666;
+  padding: 4px 0;
+}
+
+.cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  background: #f8f9fa;
+  color: #333;
+  border: 1px solid transparent;
+}
+
+.cal-day:hover {
+  background: #e9ecef;
+  transform: scale(1.08);
+}
+
+.cal-day.empty {
+  background: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+
+.cal-day.today {
+  background: #667eea;
+  color: white;
+  font-weight: bold;
+  border-color: #5568d3;
+}
+
+.cal-day.has-files {
+  background: #e3f2fd;
+  border-color: #2196f3;
+  font-weight: 600;
+}
+
+.cal-day.has-files:hover {
+  background: #bbdefb;
+  border-color: #1976d2;
+}
+
+.cal-day.has-files::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 4px;
+  height: 4px;
+  background: #f44336;
+  border-radius: 50%;
+}
+
+.cal-day.has-reminder::before {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  width: 4px;
+  height: 4px;
+  background: #7c4dff;
+  border-radius: 50%;
+}
+
+.cal-day.selected {
+  background: #4caf50;
+  color: white;
+  font-weight: bold;
+  border-color: #388e3c;
+}
+
+/* ===== APP HEADER ===== */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #1a237e 0%, #283593 60%, #3949ab 100%);
+  color: white;
+  padding: 0 22px;
+  height: 60px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.app-header * { -webkit-app-region: no-drag; }
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+/* Sağ taraf: tarih + saat — ortalanmış */
+.header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1;
+}
+.header-date {
+  font-size: 14px;
+  font-weight: 700;
+  color: #e8eaf6;
+  letter-spacing: 0.4px;
+  text-align: center;
+}
+.header-clock {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  font-family: 'Courier New', monospace;
+  color: #c5cae9;
+  text-align: center;
+}
+
+/* ============================================
+   LAYOUT SABİTLEME — iki parmak kaydırma engeli
+   ============================================ */
+
+/* Kök elemanlar kesinlikle taşmasın */
+html, body {
+  overflow: hidden !important;
+  height: 100%;
+  width: 100%;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+/* Ana layout: header yüksekliği kadar aşağıda, kalan tüm alanı kapla */
+.layout {
+  overflow: hidden !important;
+  height: calc(100vh - 60px);
+  display: flex;           /* style.css'deki layout flex row'u override */
+}
+
+/* .main: dikey flex — üst yarı not, alt yarı dosyalar */
+.main {
+  flex: 1;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  min-width: 0;
+}
+
+/* Sidebar yalnızca kendi içinde dikey scroll yapsın */
+.sidebar {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+/* Not alanı: tam yarı yükseklik */
+.note {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-bottom: 2px solid #e8eaf6;
+}
+.note button#btnNoteSave {
+  flex-shrink: 0;
+  font-size: 12px;
+  padding: 5px 14px;
+  margin: 4px 6px;
+  background: #3949ab;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  align-self: flex-start;
+  transition: background 0.2s;
+}
+.note button#btnNoteSave:hover { background: #1a237e; }
+.note textarea {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  resize: none;
+  border: none;
+  outline: none;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  line-height: 1.55;
+  color: #333;
+  background: #fafafa;
+}
+.note textarea::placeholder { color: #bbb; }
+
+/* Gün bölümü: tam yarı yükseklik */
+.day {
+  flex: 1;
+  overflow: hidden !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Dosya listesi: sabit alan içinde scroll, dışa taşmasın */
+#dayList {
+  flex: 1;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 4px 6px;
+  list-style: none;
+  /* ---- İKİ SÜTUNLU GÖRÜNÜM ---- */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  align-content: start;
+}
+
+/* Dosya listesi öğesi */
+#dayList li {
+  font-size: 12px !important;
+  padding: 5px 8px !important;
+  border-radius: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  transition: background 0.12s, border-color 0.12s;
+}
+#dayList li:hover {
+  background: #f0f4ff !important;
+  border-color: #c5cae9 !important;
+}
+
+/* Scrollbar ince ve şık */
+.sidebar::-webkit-scrollbar,
+#dayList::-webkit-scrollbar,
+.note textarea::-webkit-scrollbar { width: 5px; }
+.sidebar::-webkit-scrollbar-thumb,
+#dayList::-webkit-scrollbar-thumb,
+.note textarea::-webkit-scrollbar-thumb {
+  background: #c5cae9;
+  border-radius: 4px;
+}
+.sidebar::-webkit-scrollbar-track,
+#dayList::-webkit-scrollbar-track,
+.note textarea::-webkit-scrollbar-track { background: transparent; }
+
+/* Dosya arama input focus efekti */
+#dayControls input:focus {
+  outline: none;
+  border-color: #5c6bc0 !important;
+  box-shadow: 0 0 0 2px rgba(92,107,192,0.15);
+}
+#dayControls #tagSearch:focus {
+  border-color: #9c27b0 !important;
+  box-shadow: 0 0 0 2px rgba(156,39,176,0.12);
+}
+
+/* Çoklu seçim çubuğu */
+#multiSelectBar {
+  display: none;
+  padding: 6px 8px;
+  background: #fff3e0;
+  border-bottom: 1px solid #ffb74d;
+  flex-shrink: 0;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Ctrl+Click seçim stili */
+#dayList li.ctrl-sel {
+  background: #e8f5e9 !important;
+  border: 1px solid #66bb6a !important;
+}
+#dayList li.ctrl-sel:hover {
+  background: #c8e6c9 !important;
+}
+
+/* Sürüklenebilir modal başlıkları */
+.modal .modalBox > *:first-child,
+#stickyHeader {
+  cursor: move !important;
+  user-select: none;
+}
+
+/* ============================================ */
+.rl-filter {
+  padding: 6px 14px;
+  border: 1.5px solid #ce93d8;
+  border-radius: 20px;
+  background: white;
+  color: #7c4dff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.rl-filter:hover { background: #ede7f6; }
+.rl-filter.active { background: #7c4dff; color: white; border-color: #7c4dff; }
+</style>
+</head>
+
+<body>
+
+<!-- ===== BAŞLIK ===== -->
+<header class="app-header">
+  <div class="header-brand">
+    <span>📁</span>
+    <span>Belge Yönetim Sistemi</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;">
+    <button id="btnGlobalSearch" style="
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: 1.5px solid rgba(255,255,255,0.35);
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      letter-spacing: 0.3px;
+      transition: background 0.2s;
+    " onmouseenter="this.style.background='rgba(255,255,255,0.25)'"
+       onmouseleave="this.style.background='rgba(255,255,255,0.15)'">
+      🔍 Dosya Ara
+    </button>
+    <button id="btnBackup" style="
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: 1.5px solid rgba(255,255,255,0.35);
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      letter-spacing: 0.3px;
+      transition: background 0.2s;
+    " onmouseenter="this.style.background='rgba(255,255,255,0.25)'"
+       onmouseleave="this.style.background='rgba(255,255,255,0.15)'">
+      💾 Yedekleme
+    </button>
+    <div class="header-right">
+      <div class="header-date" id="headerDate"></div>
+      <div class="header-clock" id="headerClock">00:00:00</div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+  <div class="dropdown">
+    <button class="sidebar-btn" id="fileMenuBtn">📄 Yeni Dosya ▼</button>
+    <div class="dropdown-menu" id="fileMenu">
+      <div class="dropdown-item" data-action="new-doc">📝 Yeni doc</div>
+      <div class="dropdown-item" data-action="new-xlsx">📊 Yeni xlsx</div>
+      <div class="dropdown-item" data-action="new-txt">📄 Yeni txt</div>
+      <div class="dropdown-item" data-action="upload-pc">⬆️ Bilgisayardan yükle</div>
+    </div>
+  </div>
+
+  <button class="sidebar-btn" id="btnOpenFolders">📁 Klasörler</button>
+  <button class="sidebar-btn" id="btnKisi">👥 Kişiler</button>
+  <button class="sidebar-btn" id="btnStickyNotes" style="background:#e65100;">📌 Hızlı Notlar</button>
+
+  <!-- TAKVIM WIDGET -->
+  <div class="calendar-widget">
+    <div class="cal-header">
+      <button class="cal-nav" id="calPrev">◀</button>
+      <div class="cal-title" id="calTitle">Ocak 2026</div>
+      <button class="cal-nav" id="calNext">▶</button>
+    </div>
+    <div class="cal-weekdays">
+      <div>P</div><div>S</div><div>Ç</div><div>P</div><div>C</div><div>C</div><div>P</div>
+    </div>
+    <div class="cal-days" id="calDays"></div>
+    <button class="sidebar-btn" id="calToday" style="margin-top:10px;font-size:12px;">📅 Bugün</button>
+    <button class="sidebar-btn" id="btnRemind" style="margin-top:6px;font-size:12px;background:#7c4dff;">🔔 Hatırlatıcı Ekle</button>
+    <button class="sidebar-btn" id="btnReminderList" style="margin-top:4px;font-size:12px;background:#546e7a;">📋 Hatırlatıcılarım</button>
+  </div>
+
+</aside>
+
+<main class="main">
+  <!-- NOT DEFTERİ — üst yarı -->
+  <section class="note">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px;background:#f0f2ff;border-bottom:1px solid #e8eaf6;flex-shrink:0;">
+      <span style="font-size:11px;font-weight:700;color:#5c6bc0;letter-spacing:0.4px;">📝 NOT DEFTERİ</span>
+      <button id="btnNoteSave" style="padding:4px 14px;background:#3949ab;color:white;border:none;border-radius:5px;cursor:pointer;font-size:12px;font-weight:600;transition:background 0.2s;">💾 Kaydet</button>
+    </div>
+    <textarea id="note" placeholder="Notlarınızı buraya yazın..."></textarea>
+  </section>
+
+  <!-- GÜNLÜK DOSYALAR — alt yarı -->
+  <section class="day">
+    <!-- Tek kontrol satırı: Tarih | Dosya Ara | Etiket Ara | Çoklu -->
+    <div id="dayControls" style="display:flex;gap:4px;align-items:center;padding:4px 6px;background:#f8f9ff;border-bottom:1px solid #e8eaf6;flex-shrink:0;">
+
+      <!-- Tarih seçici — kompakt -->
+      <input type="date" id="datePicker" style="flex:0 0 auto;width:126px;padding:4px 5px;border:1.5px solid #c5cae9;border-radius:6px;font-size:11px;color:#333;background:white;cursor:pointer;">
+
+      <!-- Dosya Ara -->
+      <div style="flex:1;position:relative;min-width:70px;">
+        <span style="position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:11px;pointer-events:none;">🔍</span>
+        <input type="text" id="fileSearch" placeholder="Dosya ara..." style="width:100%;padding:4px 22px 4px 22px;border:1.5px solid #c5cae9;border-radius:6px;font-size:11px;box-sizing:border-box;background:white;">
+        <button id="btnClearFileSearch" title="Temizle" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:11px;color:#bbb;padding:0;line-height:1;display:none;">✕</button>
+      </div>
+
+      <!-- Etiket Ara -->
+      <div style="flex:1;position:relative;min-width:70px;">
+        <span style="position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:11px;color:#9c27b0;pointer-events:none;font-weight:700;">#</span>
+        <input type="text" id="tagSearch" placeholder="Etiket ara..." style="width:100%;padding:4px 22px 4px 18px;border:1.5px solid #ce93d8;border-radius:6px;font-size:11px;box-sizing:border-box;background:white;color:#6a1b9a;">
+        <button id="btnClearTagSearch" title="Temizle" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:11px;color:#bbb;padding:0;line-height:1;display:none;">✕</button>
+      </div>
+
+      <!-- Çoklu Seçim -->
+      <button id="btnMultiSelect" style="flex:0 0 auto;padding:4px 9px;background:#FF9800;color:white;border:none;border-radius:6px;cursor:pointer;font-weight:700;font-size:11px;white-space:nowrap;">☑ Çoklu</button>
+    </div>
+
+    <!-- Çoklu seçim işlem çubuğu -->
+    <div id="multiSelectBar" style="display:none;padding:5px 8px;background:#fff3e0;border-bottom:1px solid #ffb74d;flex-shrink:0;gap:5px;align-items:center;">
+      <button id="btnSelectAllDay"      style="padding:4px 10px;background:#2196F3;color:white;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600;">✓ Tümü</button>
+      <button id="btnDeleteSelectedDay" style="padding:4px 10px;background:#f44336;color:white;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600;">🗑️ Sil</button>
+      <button id="btnCancelMultiDay"    style="padding:4px 10px;background:#666;color:white;border:none;border-radius:4px;cursor:pointer;font-size:11px;">✕ İptal</button>
+      <span id="multiSelectCount" style="font-size:11px;color:#e65100;font-weight:700;margin-left:4px;"></span>
+    </div>
+
+    <ul id="dayList"></ul>
+  </section>
+</main>
+
+</div>
+
+<!-- GEREKLİ GİZLİ ELEMENTLER (renderer için zorunlu) -->
+
+<div id="noteMenu" style="position:absolute;display:none;background:#fff;border:1px solid #ccc;z-index:9999;">
+  <div data-act="cut">Kes</div>
+  <div data-act="copy">Kopyala</div>
+  <div data-act="paste">Yapıştır</div>
+  <div data-act="select">Tümünü Seç</div>
+  <div data-act="delete">Sil</div>
+</div>
+
+<!-- KİŞİLER ANA LİSTE MODAL -->
+<div id="peopleModal" class="modal hidden">
+  <div class="modalBox" style="width:540px; max-height:75vh; overflow:hidden; display:flex; flex-direction:column; padding:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:16px;">👥 Kişiler</h3>
+      <button id="btnClosePeopleList" style="background:#666; padding:6px 12px; border:none; color:white; border-radius:4px; cursor:pointer; font-size:13px;">✕ Kapat</button>
+    </div>
+    
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <button id="btnNewPerson" style="flex:1; padding:8px; background:#4CAF50; color:white; border:none; border-radius:4px; cursor:pointer; font-weight:600; font-size:13px;">➕ Yeni Kayıt</button>
+      <input id="peopleSearch" placeholder="🔍 Ara..." style="flex:2; padding:8px 10px; border:1px solid #ddd; border-radius:4px; font-size:13px;">
+    </div>
+    
+    <div id="peopleList" style="flex:1; overflow-y:auto; border:1px solid #ddd; border-radius:4px; padding:8px; background:#f9f9f9;"></div>
+  </div>
+</div>
+
+<!-- KİŞİ DETAY/DÜZENLEME MODAL -->
+<div id="personDetailModal" class="modal hidden">
+  <div class="modalBox" style="width:480px; max-height:80vh; overflow-y:auto; padding:16px;">
+    <h3 id="personDetailTitle" style="margin:0 0 12px; font-size:16px;">👤 Kişi Detayları</h3>
+    
+    <input type="hidden" id="personId">
+    
+    <div style="margin-bottom:10px;">
+      <label style="display:block; margin-bottom:4px; font-weight:600; color:#333; font-size:13px;">📝 İsim</label>
+      <input id="personName" placeholder="İsim Soyisim" style="width:100%; padding:9px 11px; border:1px solid #ddd; border-radius:4px; font-size:13px; box-sizing:border-box;">
+    </div>
+    
+    <div style="margin-bottom:10px;">
+      <label style="display:block; margin-bottom:4px; font-weight:600; color:#333; font-size:13px;">📞 Telefon</label>
+      <input id="personPhone" placeholder="0 555 555 55 55" style="width:100%; padding:9px 11px; border:1px solid #ddd; border-radius:4px; font-size:13px; box-sizing:border-box;">
+    </div>
+    
+    <div style="margin-bottom:10px;">
+      <label style="display:block; margin-bottom:4px; font-weight:600; color:#333; font-size:13px;">📧 Email</label>
+      <input id="personEmail" placeholder="ornek@email.com" style="width:100%; padding:9px 11px; border:1px solid #ddd; border-radius:4px; font-size:13px; box-sizing:border-box;">
+    </div>
+    
+    <div style="margin-bottom:12px;">
+      <label style="display:block; margin-bottom:4px; font-weight:600; color:#333; font-size:13px;">📄 Notlar</label>
+      <textarea id="personNotes" placeholder="Kişi hakkında notlar..."
+        style="width:100%; min-height:110px; padding:9px 11px; border:1px solid #ddd; border-radius:4px; font-size:13px; font-family:inherit; resize:vertical; box-sizing:border-box;"></textarea>
+    </div>
+    
+    <div style="display:flex; gap:8px;">
+      <button id="btnSavePerson" style="flex:1; padding:10px; background:#4CAF50; color:white; border:none; border-radius:4px; cursor:pointer; font-weight:600; font-size:13px;">✓ Kaydet</button>
+      <button id="btnCancelPerson" style="flex:1; padding:10px; background:#666; color:white; border:none; border-radius:4px; cursor:pointer; font-weight:600; font-size:13px;">✕ Çık</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GLOBAL DOSYA ARAMA MODALI ===== -->
+<div id="globalSearchModal" class="modal hidden">
+  <div class="modalBox" style="width:820px;max-height:92vh;display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:12px;">
+
+    <!-- Başlık -->
+    <div style="background:linear-gradient(135deg,#1a237e,#3949ab);color:white;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+      <div style="font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px;">
+        🔍 Dosya Ara
+      </div>
+      <button id="btnCloseSearch" style="background:rgba(255,255,255,0.2);border:none;color:white;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;">✕</button>
+    </div>
+
+    <!-- SEKMELER -->
+    <div id="gsTabBar" style="display:flex;background:#e8eaf6;border-bottom:2px solid #c5cae9;flex-shrink:0;">
+      <button id="gsTabName" class="gs-tab gs-tab-active" data-tab="name"
+        style="flex:1;padding:11px 0;border:none;background:white;color:#1a237e;font-size:13px;font-weight:700;cursor:pointer;border-bottom:3px solid #3949ab;transition:all 0.15s;">
+        📂 Dosya Adı & Etiket
+      </button>
+      <button id="gsTabContent" class="gs-tab" data-tab="content"
+        style="flex:1;padding:11px 0;border:none;background:transparent;color:#555;font-size:13px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.15s;">
+        📄 İçerik Ara (Full-Text)
+      </button>
+    </div>
+
+    <!-- SEKME 1: Dosya Adı & Etiket (orijinal) -->
+    <div id="gsPanelName" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+      <!-- Filtre alanı -->
+      <div style="padding:16px 20px;background:#f8f9ff;border-bottom:1px solid #e0e0e0;flex-shrink:0;">
+        <div style="display:flex;gap:10px;margin-bottom:8px;">
+          <input id="gsQuery" type="text" placeholder="🔍 Dosya adı ara..."
+            style="flex:2;padding:10px 14px;border:1.5px solid #c5cae9;border-radius:8px;font-size:14px;outline:none;">
+          <button id="gsSearchBtn" style="flex:0 0 auto;padding:10px 22px;background:#3949ab;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;">Ara</button>
+          <button id="gsClearBtn" style="flex:0 0 auto;padding:10px 14px;background:#e0e0e0;color:#444;border:none;border-radius:8px;cursor:pointer;font-size:13px;">Temizle</button>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:8px;align-items:center;">
+          <div style="flex:1;position:relative;">
+            <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;color:#7c4dff;font-weight:700;pointer-events:none;">#</span>
+            <input id="gsTagQuery" type="text" placeholder="Etiket ara..."
+              style="width:100%;padding:9px 14px 9px 26px;border:1.5px solid #ce93d8;border-radius:8px;font-size:13px;outline:none;color:#6a1b9a;box-sizing:border-box;">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <label style="font-size:12px;font-weight:600;color:#555;white-space:nowrap;">📅 Tarih Aralığı:</label>
+          <input id="gsDateFrom" type="date" style="flex:1;padding:8px 10px;border:1.5px solid #c5cae9;border-radius:8px;font-size:13px;">
+          <span style="color:#888;font-size:12px;">—</span>
+          <input id="gsDateTo" type="date" style="flex:1;padding:8px 10px;border:1.5px solid #c5cae9;border-radius:8px;font-size:13px;">
+        </div>
+      </div>
+
+      <!-- Aksiyon çubuğu -->
+      <div id="gsActionBar" style="display:none;padding:10px 20px;background:#fff3e0;border-bottom:1px solid #ffe0b2;flex-shrink:0;display:none;align-items:center;gap:10px;">
+        <span id="gsSelectedCount" style="font-size:13px;font-weight:600;color:#e65100;">0 dosya seçili</span>
+        <button id="gsSelectAll" style="padding:6px 14px;background:#2196F3;color:white;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;">✔ Hepsini Seç</button>
+        <button id="gsDeselectAll" style="padding:6px 14px;background:#78909c;color:white;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;">✕ Temizle</button>
+        <button id="gsDeleteSelected" style="padding:6px 14px;background:#f44336;color:white;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;margin-left:auto;">🗑️ Seçilenleri Sil</button>
+      </div>
+
+      <!-- Sonuç bilgisi -->
+      <div id="gsResultInfo" style="padding:8px 20px;font-size:12px;color:#666;background:#fafafa;border-bottom:1px solid #f0f0f0;flex-shrink:0;display:none;">&nbsp;</div>
+
+      <!-- Sonuç listesi -->
+      <div id="gsResultList" style="flex:1;overflow-y:auto;padding:10px 0;">
+        <div id="gsEmpty" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;color:#aaa;">
+          <div style="font-size:48px;margin-bottom:12px;">🗂️</div>
+          <div style="font-size:15px;">Arama yapmak için yukarıya yazın</div>
+        </div>
+      </div>
+
+      <!-- Sayfalama -->
+      <div id="gsPager" style="display:none;padding:12px 20px;border-top:1px solid #e0e0e0;background:#f8f9ff;display:none;align-items:center;justify-content:space-between;flex-shrink:0;">
+        <button id="gsPrevPage" style="padding:8px 18px;background:#e8eaf6;color:#3949ab;border:1px solid #c5cae9;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;">◀ Önceki</button>
+        <span id="gsPageInfo" style="font-size:13px;font-weight:600;color:#444;"></span>
+        <button id="gsNextPage" style="padding:8px 18px;background:#3949ab;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;">Sonraki ▶</button>
+      </div>
+    </div>
+
+    <!-- SEKME 2: İçerik Arama (Full-Text) -->
+    <div id="gsPanelContent" style="display:none;flex-direction:column;flex:1;min-height:0;">
+      <!-- Filtreler -->
+      <div style="padding:16px 20px;background:#f8f9ff;border-bottom:1px solid #e0e0e0;flex-shrink:0;">
+        <div style="display:flex;gap:10px;margin-bottom:10px;">
+          <input id="ftsQuery" type="text" placeholder="📄 Belge içinde ara... (en az 2 karakter)"
+            style="flex:1;padding:10px 14px;border:1.5px solid #c5cae9;border-radius:8px;font-size:14px;outline:none;"
+            autocomplete="off">
+          <button id="ftsSearchBtn" style="flex:0 0 auto;padding:10px 22px;background:#1565c0;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;">🔍 Ara</button>
+          <button id="ftsClearBtn" style="flex:0 0 auto;padding:10px 14px;background:#e0e0e0;color:#444;border:none;border-radius:8px;cursor:pointer;font-size:13px;">Temizle</button>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <!-- Kapsam -->
+          <div style="display:flex;gap:6px;align-items:center;">
+            <label style="font-size:12px;font-weight:600;color:#555;">🗂 Kapsam:</label>
+            <select id="ftsScope" style="padding:7px 10px;border:1.5px solid #c5cae9;border-radius:7px;font-size:12px;background:white;">
+              <option value="both">Tümü (Günler + Klasörler)</option>
+              <option value="days">Sadece Günlük Dosyalar</option>
+              <option value="folders">Sadece Klasör Dosyaları</option>
+            </select>
+          </div>
+          <!-- Tarih aralığı -->
+          <div style="display:flex;gap:6px;align-items:center;">
+            <label style="font-size:12px;font-weight:600;color:#555;white-space:nowrap;">📅 Tarih:</label>
+            <input id="ftsDateFrom" type="date" style="padding:7px 10px;border:1.5px solid #c5cae9;border-radius:7px;font-size:12px;">
+            <span style="color:#888;font-size:12px;">—</span>
+            <input id="ftsDateTo" type="date" style="padding:7px 10px;border:1.5px solid #c5cae9;border-radius:7px;font-size:12px;">
+          </div>
+        </div>
+        <!-- Desteklenen formatlar info -->
+        <div style="margin-top:8px;padding:7px 12px;background:#e8f4f8;border-radius:7px;font-size:11px;color:#1565c0;display:flex;align-items:center;gap:6px;">
+          <span>ℹ️</span>
+          <span>Desteklenen formatlar: <b>TXT, MD, CSV, HTML, JSON, XML, DOCX, ODT, XLSX</b> ve <b>PDF</b> (kısmi)</span>
+        </div>
+      </div>
+
+      <!-- Sonuç bilgi satırı -->
+      <div id="ftsResultInfo" style="padding:8px 20px;font-size:12px;color:#666;background:#fafafa;border-bottom:1px solid #f0f0f0;flex-shrink:0;display:none;">&nbsp;</div>
+
+      <!-- Sonuç listesi -->
+      <div id="ftsResultList" style="flex:1;overflow-y:auto;padding:10px 14px;">
+        <div id="ftsEmpty" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;color:#aaa;">
+          <div style="font-size:48px;margin-bottom:12px;">📑</div>
+          <div style="font-size:15px;">Belge içeriğinde arama yapmak için yukarıya yazın</div>
+        </div>
+      </div>
+
+      <!-- Sayfalama -->
+      <div id="ftsPager" style="display:none;padding:12px 20px;border-top:1px solid #e0e0e0;background:#f8f9ff;align-items:center;justify-content:space-between;flex-shrink:0;">
+        <button id="ftsPrevPage" style="padding:8px 18px;background:#e8eaf6;color:#1565c0;border:1px solid #c5cae9;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;">◀ Önceki</button>
+        <span id="ftsPageInfo" style="font-size:13px;font-weight:600;color:#444;"></span>
+        <button id="ftsNextPage" style="padding:8px 18px;background:#1565c0;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;">Sonraki ▶</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+.gs-tab { outline: none; }
+.gs-tab:hover { background: rgba(57,73,171,0.08) !important; }
+.gs-tab-active { background: white !important; color: #1a237e !important; }
+/* FTS snippet vurgu */
+.fts-mark { background: #fff176; color: #b71c1c; font-weight: 700; border-radius: 2px; padding: 0 1px; }
+/* FTS sonuç kartı */
+.fts-card {
+  background: white;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.fts-card:hover {
+  border-color: #90caf9;
+  box-shadow: 0 2px 10px rgba(21,101,192,0.10);
+}
+.fts-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.fts-card-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: #1565c0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fts-card-badge {
+  background: #e3f2fd;
+  color: #1565c0;
+  padding: 2px 9px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.fts-card-match {
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 2px 9px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.fts-card-location {
+  font-size: 11px;
+  color: #888;
+  margin-bottom: 7px;
+}
+.fts-card-snippet {
+  font-size: 12.5px;
+  color: #444;
+  line-height: 1.6;
+  background: #fafafa;
+  border-left: 3px solid #90caf9;
+  padding: 8px 12px;
+  border-radius: 0 6px 6px 0;
+  font-family: 'Segoe UI', sans-serif;
+}
+.fts-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.fts-btn-open {
+  padding: 6px 14px;
+  background: #e8f5e9;
+  color: #2e7d32;
+  border: 1px solid #a5d6a7;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+.fts-btn-open:hover { background: #c8e6c9; }
+.fts-btn-preview {
+  padding: 6px 14px;
+  background: #e3f2fd;
+  color: #1565c0;
+  border: 1px solid #90caf9;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+.fts-btn-preview:hover { background: #bbdefb; }
+</style>
+
+<!-- ===== HATIRLATICI EKLE MODALI ===== -->
+<div id="reminderModal" class="modal hidden">
+  <div class="modalBox" style="width:460px;padding:0;border-radius:12px;overflow:hidden;">
+
+    <!-- Başlık -->
+    <div style="background:linear-gradient(135deg,#4a148c,#7c4dff);color:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:16px;font-weight:700;display:flex;align-items:center;gap:9px;">
+        🔔 Hatırlatıcı Ekle
+      </div>
+      <button id="btnCloseReminder" style="background:rgba(255,255,255,0.2);border:none;color:white;width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:15px;">✕</button>
+    </div>
+
+    <!-- Tarih seçici -->
+    <div style="background:#ede7f6;padding:12px 22px;border-bottom:1px solid #d1c4e9;">
+      <label style="display:block;font-size:12px;font-weight:700;color:#4a148c;margin-bottom:6px;letter-spacing:0.3px;">📅 HATIRLATMA TARİHİ</label>
+      <input id="reminderDatePicker" type="date"
+        style="width:100%;padding:9px 12px;border:1.5px solid #ce93d8;border-radius:8px;font-size:14px;font-weight:600;color:#4a148c;background:white;outline:none;cursor:pointer;box-sizing:border-box;"
+        onfocus="this.style.borderColor='#7c4dff'" onblur="this.style.borderColor='#ce93d8'">
+    </div>
+
+    <!-- Form -->
+    <div style="padding:22px;">
+      <div style="margin-bottom:15px;">
+        <label style="display:block;margin-bottom:6px;font-weight:600;color:#333;font-size:13px;">📌 Başlık</label>
+        <input id="reminderTitle" type="text" placeholder="Hatırlatıcı başlığı..."
+          style="width:100%;padding:11px 14px;border:1.5px solid #ce93d8;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;"
+          onfocus="this.style.borderColor='#7c4dff'" onblur="this.style.borderColor='#ce93d8'">
+      </div>
+      <div style="margin-bottom:20px;">
+        <label style="display:block;margin-bottom:6px;font-weight:600;color:#333;font-size:13px;">📝 Not</label>
+        <textarea id="reminderNote" placeholder="Hatırlatıcı notu (isteğe bağlı)..."
+          style="width:100%;min-height:100px;padding:11px 14px;border:1.5px solid #ce93d8;border-radius:8px;font-size:14px;font-family:inherit;resize:vertical;outline:none;box-sizing:border-box;"
+          onfocus="this.style.borderColor='#7c4dff'" onblur="this.style.borderColor='#ce93d8'"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button id="btnSaveReminder" style="flex:1;padding:12px;background:linear-gradient(135deg,#7c4dff,#651fff);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">🔔 Kaydet</button>
+        <button id="btnCancelReminder" style="flex:0 0 auto;padding:12px 20px;background:#e0e0e0;color:#555;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;">İptal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HATIRLATICILARIM LİSTE MODALI ===== -->
+<div id="reminderListModal" class="modal hidden">
+  <div class="modalBox" style="width:560px;max-height:88vh;padding:0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">
+
+    <!-- Başlık -->
+    <div style="background:linear-gradient(135deg,#4a148c,#7c4dff);color:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+      <div style="font-size:16px;font-weight:700;display:flex;align-items:center;gap:9px;">
+        📋 Hatırlatıcılarım
+      </div>
+      <button id="btnCloseReminderList" style="background:rgba(255,255,255,0.2);border:none;color:white;width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:15px;">✕</button>
+    </div>
+
+    <!-- Filtre -->
+    <div style="padding:12px 20px;background:#f8f5ff;border-bottom:1px solid #e1d5f5;flex-shrink:0;display:flex;gap:8px;">
+      <button id="rlFilterAll" class="rl-filter active" data-f="all">Tümü</button>
+      <button id="rlFilterPending" class="rl-filter" data-f="pending">⏳ Bekleyen</button>
+      <button id="rlFilterToday" class="rl-filter" data-f="today">📅 Bugün</button>
+      <button id="rlFilterDone" class="rl-filter" data-f="done">✓ Geçmiş</button>
+    </div>
+
+    <!-- Liste -->
+    <div id="reminderListContent" style="flex:1;overflow-y:auto;padding:10px 0;"></div>
+  </div>
+</div>
+
+<!-- ===== YEDEKLEME MODALI ===== -->
+<div id="backupModal" class="modal hidden">
+  <div class="modalBox" style="width:620px;max-height:88vh;padding:0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">
+
+    <!-- Başlık -->
+    <div style="background:linear-gradient(135deg,#1b5e20,#2e7d32,#43a047);color:white;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+      <div style="font-size:16px;font-weight:700;display:flex;align-items:center;gap:9px;">
+        💾 Yedekleme Yöneticisi
+      </div>
+      <button id="btnCloseBackup" style="background:rgba(255,255,255,0.2);border:none;color:white;width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:15px;">✕</button>
+    </div>
+
+    <!-- Sekmeler -->
+    <div style="display:flex;border-bottom:2px solid #e0e0e0;background:#f9fbe7;flex-shrink:0;">
+      <button class="bk-tab active" data-tab="list"     style="flex:1;padding:11px;border:none;background:none;cursor:pointer;font-size:13px;font-weight:700;color:#2e7d32;border-bottom:2px solid #2e7d32;margin-bottom:-2px;">📋 Yedekler</button>
+      <button class="bk-tab"        data-tab="settings" style="flex:1;padding:11px;border:none;background:none;cursor:pointer;font-size:13px;font-weight:600;color:#777;border-bottom:2px solid transparent;margin-bottom:-2px;">⚙️ Ayarlar</button>
+    </div>
+
+    <!-- İçerik alanı -->
+    <div style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+
+      <!-- YEDEKLER SEKMESİ -->
+      <div id="bkTabList" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+
+        <!-- Şimdi Yedekle butonu -->
+        <div style="padding:12px 18px;background:#f1f8e9;border-bottom:1px solid #dcedc8;display:flex;align-items:center;gap:10px;flex-shrink:0;">
+          <button id="btnBackupNow" style="padding:9px 22px;background:linear-gradient(135deg,#2e7d32,#43a047);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:13px;display:flex;align-items:center;gap:7px;">
+            💾 Şimdi Yedekle
+          </button>
+          <button id="btnBackupOpenDir" style="padding:9px 16px;background:#e8f5e9;color:#2e7d32;border:1.5px solid #a5d6a7;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;">
+            📂 Klasörü Aç
+          </button>
+          <span id="bkLastInfo" style="font-size:12px;color:#777;margin-left:auto;"></span>
+        </div>
+
+        <!-- Yedek listesi -->
+        <div id="bkList" style="flex:1;overflow-y:auto;padding:8px 0;"></div>
+      </div>
+
+      <!-- AYARLAR SEKMESİ -->
+      <div id="bkTabSettings" style="display:none;flex:1;overflow-y:auto;padding:20px;">
+
+        <div style="margin-bottom:16px;">
+          <label style="display:block;font-weight:700;font-size:13px;color:#333;margin-bottom:6px;">📁 Yedek Klasörü</label>
+          <!-- Bulut tespit butonu -->
+          <button id="btnBkDetectCloud" style="width:100%;padding:9px 14px;background:linear-gradient(135deg,#e3f2fd,#e8f5e9);color:#1565c0;border:1.5px solid #90caf9;border-radius:8px;cursor:pointer;font-weight:700;font-size:13px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;">
+            ☁️ Bulut Klasörlerini Tespit Et
+          </button>
+          <!-- Tespit edilen bulut klasörleri -->
+          <div id="bkCloudList" style="display:none;margin-bottom:8px;"></div>
+          <!-- Manuel seçim -->
+          <div style="display:flex;gap:8px;">
+            <input id="bkDir" type="text" readonly placeholder="Yedek klasörü seçilmedi..." style="flex:1;padding:9px 12px;border:1.5px solid #c8e6c9;border-radius:8px;font-size:12px;background:#f9fbe7;color:#333;">
+            <button id="btnBkChooseDir" style="padding:9px 14px;background:#e8f5e9;color:#2e7d32;border:1.5px solid #a5d6a7;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap;">📂 Seç</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label style="display:block;font-weight:700;font-size:13px;color:#333;margin-bottom:6px;">🔢 Saklanacak Yedek Sayısı</label>
+          <select id="bkKeepCount" style="width:100%;padding:9px 12px;border:1.5px solid #c8e6c9;border-radius:8px;font-size:13px;background:white;color:#333;">
+            <option value="3">Son 3 yedek</option>
+            <option value="5">Son 5 yedek</option>
+            <option value="7" selected>Son 7 yedek</option>
+            <option value="10">Son 10 yedek</option>
+            <option value="20">Son 20 yedek</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label style="display:block;font-weight:700;font-size:13px;color:#333;margin-bottom:6px;">🔄 Periyodik Yedek</label>
+          <select id="bkPeriodic" style="width:100%;padding:9px 12px;border:1.5px solid #c8e6c9;border-radius:8px;font-size:13px;background:white;color:#333;">
+            <option value="never">Devre dışı</option>
+            <option value="daily">Her gün (açılışta)</option>
+            <option value="weekly" selected>Her hafta (açılışta)</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input id="bkAutoOnClose" type="checkbox" checked style="width:17px;height:17px;accent-color:#2e7d32;cursor:pointer;">
+            <div>
+              <div style="font-weight:700;font-size:13px;color:#333;">🚪 Program kapanırken otomatik yedekle</div>
+              <div style="font-size:12px;color:#888;margin-top:2px;">Her kapanışta sessizce yedek alır</div>
+            </div>
+          </label>
+        </div>
+
+        <button id="btnBkSaveSettings" style="width:100%;padding:11px;background:linear-gradient(135deg,#2e7d32,#43a047);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;">
+          ✓ Ayarları Kaydet
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== STICKY NOTES PANELİ ===== -->
+<div id="stickyPanel">
+  <div id="stickyHeader">
+    <span>📌</span>
+    <span style="flex:1;font-size:13px;font-weight:700;">Hızlı Notlar</span>
+    <span id="stickyStatus"></span>
+    <button id="stickyClose">✕</button>
+  </div>
+  <div id="stickyNav">
+    <button id="stickyPrev">◀</button>
+    <div style="flex:1;display:flex;align-items:center;gap:5px;min-width:0;">
+      <select id="stickySelect"></select>
+      <span id="stickyCounter"></span>
+    </div>
+    <button id="stickyNext">▶</button>
+  </div>
+  <div id="stickyBody">
+    <input id="stickyNoteTitle" type="text" placeholder="Başlık...">
+    <textarea id="stickyNoteContent" placeholder="Notunuzu yazın..."></textarea>
+  </div>
+  <div id="stickyFooter">
+    <button id="stickyNew">➕ Yeni Not</button>
+    <button id="stickyDelete">🗑️ Sil</button>
+  </div>
+</div>
+<style>
+#stickyPanel{display:none;position:fixed;bottom:20px;right:20px;width:310px;flex-direction:column;background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(26,35,126,.2),0 2px 8px rgba(0,0,0,.1);z-index:8000;overflow:hidden;border:1px solid #c5cae9;}
+#stickyHeader{display:flex;align-items:center;gap:7px;padding:10px 12px;background:linear-gradient(135deg,#e65100,#f57f17);color:white;user-select:none;flex-shrink:0;font-size:14px;}
+#stickyStatus{font-size:10px;color:rgba(255,255,255,.75);min-width:18px;text-align:center;}
+#stickyClose{background:rgba(255,255,255,.2);border:none;color:white;width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:12px;}
+#stickyClose:hover{background:rgba(255,255,255,.35);}
+#stickyNav{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#fff8f0;border-bottom:1px solid #ffe0b2;flex-shrink:0;}
+#stickyPrev,#stickyNext{background:#e65100;color:white;border:none;width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:11px;flex-shrink:0;}
+#stickyPrev:hover,#stickyNext:hover{background:#bf360c;}
+#stickyPrev:disabled,#stickyNext:disabled{background:#ccc;cursor:default;}
+#stickySelect{flex:1;padding:4px 6px;border:1.5px solid #ffcc80;border-radius:6px;font-size:11px;background:white;outline:none;min-width:0;}
+#stickySelect:focus{border-color:#e65100;}
+#stickyCounter{font-size:11px;color:#888;white-space:nowrap;}
+#stickyBody{padding:10px 11px;display:flex;flex-direction:column;gap:7px;}
+#stickyNoteTitle{width:100%;padding:6px 9px;border:1.5px solid #ffe0b2;border-radius:7px;font-size:13px;font-weight:600;outline:none;box-sizing:border-box;}
+#stickyNoteTitle:focus{border-color:#e65100;}
+#stickyNoteContent{width:100%;height:155px;padding:8px 9px;border:1.5px solid #ffe0b2;border-radius:7px;font-size:12.5px;font-family:inherit;line-height:1.6;resize:none;outline:none;box-sizing:border-box;}
+#stickyNoteContent:focus{border-color:#e65100;}
+#stickyFooter{display:flex;gap:6px;padding:8px 10px;background:#fff8f0;border-top:1px solid #ffe0b2;flex-shrink:0;}
+#stickyNew{flex:1.4;padding:7px 0;background:#e65100;color:white;border:none;border-radius:7px;cursor:pointer;font-size:12px;font-weight:700;}
+#stickyNew:hover{background:#bf360c;}
+#stickyDelete{flex:1;padding:7px 0;background:#ffebee;color:#c62828;border:1.5px solid #ffcdd2;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;}
+#stickyDelete:hover{background:#ffcdd2;}
+</style>
+
+<script src="renderer.js"></script>
+</body>
+</html>

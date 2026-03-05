@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../../styles/toast-styles.css">
+
+<style>
+.sidebar-btn{
+  width:100%;
+  padding:10px;
+  margin-bottom:10px;
+  background:#4CAF50;
+  color:#fff;
+  border:none;
+  border-radius:4px;
+  cursor:pointer;
+  text-align:left;
+}
+.sidebar-btn:hover{background:#45a049;}
+.dropdown{position:relative;margin-bottom:10px;}
+.dropdown-menu{
+  display:none;
+  position:absolute;
+  width:100%;
+  background:#fff;
+  border:1px solid #ddd;
+}
+.dropdown-menu.show{display:block;}
+.dropdown-item{padding:10px;cursor:pointer;}
+.dropdown-item:hover{background:#f5f5f5;}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+  <div class="dropdown">
+    <button class="sidebar-btn" id="fileMenuBtn">📄 Yeni Dosya ▼</button>
+    <div class="dropdown-menu" id="fileMenu">
+      <div class="dropdown-item" data-action="new-doc">Yeni DOC</div>
+      <div class="dropdown-item" data-action="new-xlsx">Yeni XLSX</div>
+      <div class="dropdown-item" data-action="new-txt">Yeni TXT</div>
+      <div class="dropdown-item" data-action="upload-pc">Bilgisayardan Yükle</div>
+      <div class="dropdown-item" data-action="load-history">Geçmişten Yükle</div>
+    </div>
+  </div>
+
+  <button class="sidebar-btn" id="btnOpenFolders">📁 Klasörler</button>
+  <button class="sidebar-btn" id="btnKisi">👥 Kişiler</button>
+
+</aside>
+
+<main class="main">
+  <section class="note">
+    <button id="btnNoteSave">Kaydet</button>
+    <textarea id="note"></textarea>
+  </section>
+
+  <section class="day">
+    <input type="date" id="datePicker">
+    <ul id="dayList"></ul>
+  </section>
+</main>
+
+</div>
+
+<!-- GEREKLİ GİZLİ ELEMENTLER (renderer için zorunlu) -->
+
+<div id="noteMenu" style="position:absolute;display:none;background:#fff;border:1px solid #ccc;z-index:9999;">
+  <div data-act="cut">Kes</div>
+  <div data-act="copy">Kopyala</div>
+  <div data-act="paste">Yapıştır</div>
+  <div data-act="select">Tümünü Seç</div>
+  <div data-act="delete">Sil</div>
+</div>
+
+<div id="peopleModal" class="modal hidden">
+  <div class="modalBox" style="width:500px">
+    <h3>Kişiler</h3>
+    <input id="peopleSearch" placeholder="Ara">
+    <div id="peopleForm">
+      <input type="hidden" id="personId">
+      <input id="personName" placeholder="Ad">
+      <input id="personPhone" placeholder="Telefon">
+      <input id="personEmail" placeholder="Email">
+      <button id="btnSavePerson">Kaydet</button>
+      <button id="btnCancelPerson">İptal</button>
+    </div>
+    <div id="peopleList"></div>
+    <button id="btnClosePeople">Kapat</button>
+  </div>
+</div>
+
+<script src="renderer.js"></script>
+</body>
+</html>

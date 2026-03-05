@@ -1,0 +1,321 @@
+<style>
+/* ===== GENEL RESET ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #f5f6fa;
+  color: #333;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ===== ÜST TOOLBAR ===== */
+#toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #1a237e 0%, #283593 60%, #3949ab 100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  flex-shrink: 0;
+  -webkit-app-region: drag;
+}
+#toolbar > * { -webkit-app-region: no-drag; }
+
+/* Toolbar butonları */
+.tb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
+  border: 1.5px solid rgba(255,255,255,0.35);
+  border-radius: 7px;
+  background: rgba(255,255,255,0.15);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}
+.tb-btn:hover {
+  background: rgba(255,255,255,0.28);
+  border-color: rgba(255,255,255,0.6);
+}
+.tb-btn.tb-close {
+  background: rgba(244,67,54,0.6);
+  border-color: rgba(244,67,54,0.9);
+}
+.tb-btn.tb-close:hover { background: rgba(244,67,54,0.85); }
+.tb-btn.tb-save {
+  background: rgba(76,175,80,0.55);
+  border-color: rgba(76,175,80,0.8);
+}
+.tb-btn.tb-save:hover { background: rgba(76,175,80,0.8); }
+.tb-spacer { flex: 1; }
+
+/* ===== ÇOK SEÇİM ÇUBUĞU ===== */
+#multiBar {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #fff3e0;
+  border-bottom: 2px solid #ffb74d;
+  flex-shrink: 0;
+}
+.mb-btn {
+  padding: 5px 13px;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mb-btn:hover { opacity: 0.85; }
+.mb-all    { background: #3949ab; color: white; }
+.mb-del    { background: #f44336; color: white; }
+.mb-cancel { background: #78909c; color: white; }
+
+/* ===== DOSYA LİSTESİ ===== */
+#list {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  list-style: none;
+  padding: 8px 10px;
+  background: #fff;
+}
+#list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #333;
+  border: 1px solid transparent;
+  transition: background 0.12s, border-color 0.12s;
+  user-select: none;
+}
+#list li:hover {
+  background: #e8eaf6;
+  border-color: #c5cae9;
+}
+#list li.sel {
+  background: #e3f2fd;
+  border: 1.5px solid #7fb3ff;
+  color: #1a237e;
+  font-weight: 600;
+}
+#list::-webkit-scrollbar { width: 5px; }
+#list::-webkit-scrollbar-thumb { background: #c5cae9; border-radius: 4px; }
+#list::-webkit-scrollbar-track { background: transparent; }
+
+/* ===== MODAL ===== */
+#modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26,35,126,0.35);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+#modalOverlay.active { display: flex; }
+#modalBox {
+  background: white;
+  border-radius: 10px;
+  padding: 22px;
+  width: 260px;
+  box-shadow: 0 8px 28px rgba(26,35,126,0.22);
+}
+#modalBox h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a237e;
+  margin-bottom: 12px;
+}
+#folderNameInput {
+  width: 100%;
+  padding: 8px 11px;
+  border: 1.5px solid #c5cae9;
+  border-radius: 7px;
+  font-size: 13px;
+  outline: none;
+}
+#folderNameInput:focus { border-color: #3949ab; }
+.modal-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.modal-btns button {
+  flex: 1;
+  padding: 9px;
+  border: none;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#modalSave   { background: #3949ab; color: white; }
+#modalCancel { background: #e0e0e0; color: #555; }
+
+/* ===== CONTEXT MENU ===== */
+#contextMenu {
+  display: none;
+  position: fixed;
+  z-index: 9999;
+  background: white;
+  border: 1px solid #c5cae9;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(26,35,126,0.15);
+  min-width: 165px;
+  overflow: hidden;
+}
+.ctx-item {
+  padding: 9px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #333;
+  transition: background 0.12s;
+}
+.ctx-item:hover { background: #e8eaf6; color: #1a237e; }
+.ctx-divider { height: 1px; background: #e8eaf6; margin: 3px 0; }
+</style>
+
+<!-- TOOLBAR -->
+<div id="toolbar">
+  <button class="tb-btn tb-close" id="btnClose">✖ Kapat</button>
+  <button class="tb-btn" id="btnBack">◀ Geri</button>
+  <button class="tb-btn" id="btnNew">📁 Klasör Ekle</button>
+  <button class="tb-btn tb-save" id="btnSave">💾 Kaydet</button>
+  <div class="tb-spacer"></div>
+  <button class="tb-btn" id="btnMulti">☑ Çoklu Seçim</button>
+</div>
+
+<!-- ÇOK SEÇİM ÇUBUĞU -->
+<div id="multiBar">
+  <button class="mb-btn mb-all" id="btnSelectAll">✓ Hepsini Seç</button>
+  <button class="mb-btn mb-del" id="btnDeleteSelected">🗑️ Seçilenleri Sil</button>
+  <button class="mb-btn mb-cancel" id="btnCancelMulti">✕ İptal</button>
+</div>
+
+<!-- BREADCRUMB / KLASÖR YOLU -->
+<div id="breadcrumb">
+  <span class="bc-item bc-last" data-path="">🏠 Ana Klasör</span>
+</div>
+
+<!-- LİSTE -->
+<ul id="list"></ul>
+
+<!-- MODAL -->
+<div id="modalOverlay">
+  <div id="modalBox">
+    <h3>📁 Yeni Klasör</h3>
+    <input id="folderNameInput" placeholder="Klasör adı...">
+    <div class="modal-btns">
+      <button id="modalSave">✓ Oluştur</button>
+      <button id="modalCancel">✕ İptal</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTEXT MENU: folders.js tarafından dinamik olarak üretilir -->
+
+<!-- ===== BREADCRUMB / KLASÖR YOLU ===== -->
+<style>
+#breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0;
+  padding: 5px 12px;
+  background: #e8eaf6;
+  border-bottom: 1.5px solid #c5cae9;
+  font-size: 12px;
+  min-height: 30px;
+  flex-shrink: 0;
+}
+#breadcrumb::-webkit-scrollbar { height: 3px; }
+#breadcrumb::-webkit-scrollbar-thumb { background: #c5cae9; border-radius: 2px; }
+.bc-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: #3949ab;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.13s;
+}
+.bc-item:hover { background: #c5cae9; }
+.bc-item.bc-last {
+  color: #1a237e;
+  background: #c5cae9;
+  cursor: default;
+  font-weight: 700;
+}
+.bc-sep {
+  color: #9fa8da;
+  font-size: 11px;
+  padding: 0 1px;
+  flex-shrink: 0;
+}
+</style>
+
+<script>
+// ===== BREADCRUMB MODULE =====
+// contextIsolation=true durumunda contextBridge proxy dondurulmuş olduğundan
+// window.api üzerine yazılamaz. Global fonksiyon yaklaşımı kullanılıyor:
+// folders.js her load() çağrısında window.renderBreadcrumb(path) çağırır.
+
+window.renderBreadcrumb = function(pathStr) {
+  const bc = document.getElementById('breadcrumb');
+  if (!bc) return;
+  bc.innerHTML = '';
+
+  const parts = (pathStr || '').replace(/\\/g, '/').split('/').filter(Boolean);
+  const segments = [{ label: '🏠 Ana Klasör', path: '' }];
+  let cum = '';
+  for (const p of parts) {
+    cum = cum ? cum + '/' + p : p;
+    segments.push({ label: p, path: cum });
+  }
+
+  segments.forEach(function(seg, i) {
+    const isLast = i === segments.length - 1;
+    if (i > 0) {
+      const sep = document.createElement('span');
+      sep.className = 'bc-sep';
+      sep.textContent = '›';
+      bc.appendChild(sep);
+    }
+    const item = document.createElement('span');
+    item.className = 'bc-item' + (isLast ? ' bc-last' : '');
+    item.textContent = i === 0 ? '🏠 Ana Klasör' : '📁 ' + seg.label;
+    item.title = seg.path || 'Ana Klasör';
+    if (!isLast) {
+      item.addEventListener('click', function() {
+        window._bcNavigateTo && window._bcNavigateTo(seg.path);
+      });
+    }
+    bc.appendChild(item);
+  });
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  window.renderBreadcrumb('');
+});
+</script>
+
+<script src="folders.js"></script>

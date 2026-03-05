@@ -1,0 +1,39 @@
+{
+  "name": "BYS",
+  "version": "1.0.0",
+  "main": "app/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.0.0"
+  },
+  "dependencies": {
+    "mammoth": "^1.11.0"
+  },
+  "build": {
+    "appId": "com.baki.bys",
+    "productName": "Belge_Yonetim_Sistemi",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "app/**/*",
+      "styles/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": "nsis",
+      "icon": "app-icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": false
+    }
+  }
+}

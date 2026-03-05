@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablo Yöneticisi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e11;
+    --surface: #1a1820;
+    --border: #2e2b38;
+    --accent: #c8f060;
+    --accent2: #7b5ea7;
+    --text: #e8e4f0;
+    --muted: #7a7590;
+    --danger: #ff5c5c;
+    --danger-soft: rgba(255,92,92,0.12);
+    --add-color: #60d4f0;
+    --add-soft: rgba(96,212,240,0.12);
+    --row-hover: rgba(200,240,96,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 20px 24px;
+    background-image: 
+      radial-gradient(ellipse at 10% 0%, rgba(123,94,167,0.18) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 100%, rgba(200,240,96,0.08) 0%, transparent 50%);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .site-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+  }
+
+  .site-title span { color: var(--muted); font-weight: 400; font-size: 11px; margin-left: 10px; vertical-align: middle; }
+
+  .btn-new {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    padding: 6px 14px;
+    background: var(--accent);
+    color: #0f0e11;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-new:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(200,240,96,0.35); }
+  .btn-new:active { transform: translateY(0); }
+
+  #tables-container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .tablo-wrap {
+    flex: 1 1 calc(33.333% - 12px);
+    min-width: 220px;
+    max-width: calc(33.333% - 12px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    animation: slideIn 0.25s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* BAŞLIK SATIRI */
+  .tablo-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tablo-header input.baslik {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .tablo-header input.baslik::placeholder { color: var(--muted); }
+
+  .btn-sil-tablo {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 9px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid rgba(255,92,92,0.25);
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-sil-tablo:hover { background: var(--danger); color: #fff; }
+
+  .btn-kopyala-tablo {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 9px;
+    background: rgba(96,212,240,0.1);
+    color: var(--add-color);
+    border: 1px solid rgba(96,212,240,0.25);
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-kopyala-tablo:hover { background: var(--add-color); color: #0f0e11; }
+
+  /* TABLO ALANI */
+  .tablo-body {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .tablo-body thead th {
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 6px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .tablo-body thead th:last-child { width: 52px; text-align: center; }
+  .tablo-body thead th.col-para { text-align: right; width: 130px; }
+
+  .tablo-body tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.1s;
+  }
+  .tablo-body tbody tr:hover { background: var(--row-hover); }
+
+  .tablo-body td {
+    padding: 2px 6px;
+  }
+
+  .tablo-body td input {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    padding: 4px 6px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .tablo-body td input:focus { border-color: rgba(200,240,96,0.35); background: rgba(200,240,96,0.04); }
+
+  .tablo-body td.col-para input {
+    text-align: right;
+    color: var(--accent);
+  }
+
+  /* SATIR AKSIYON DÜĞMELERI */
+  td.col-actions {
+    width: 52px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .row-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+    background: transparent;
+  }
+
+  .row-btn.ekle {
+    color: var(--add-color);
+  }
+  .row-btn.ekle:hover { background: var(--add-soft); transform: scale(1.15); }
+
+  .row-btn.sil {
+    color: var(--danger);
+  }
+  .row-btn.sil:hover { background: var(--danger-soft); transform: scale(1.15); }
+
+  .row-btn.pasif {
+    color: var(--muted);
+  }
+  .row-btn.pasif:hover { background: rgba(122,117,144,0.15); transform: scale(1.15); }
+
+  tr.passive td input {
+    opacity: 0.3;
+    text-decoration: line-through;
+  }
+  tr.passive .row-btn.pasif {
+    color: var(--accent);
+    opacity: 0.7;
+  }
+
+  /* TOPLAM SATIRI */
+  .tablo-body tfoot tr td {
+    padding: 7px 10px;
+    border-top: 1px solid var(--border);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .tablo-body tfoot .lbl-toplam { color: var(--muted); letter-spacing: 1px; text-transform: uppercase; font-size: 10px; }
+  .tablo-body tfoot .val-toplam { text-align: right; color: var(--accent); font-size: 13px; }
+
+  /* BOŞ DURUM */
+  .empty-msg {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* KAYIT TOAST */
+  #backup-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  #backup-bar span {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+  .btn-backup {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: all 0.15s;
+    border: 1px solid;
+  }
+  .btn-backup.save {
+    background: rgba(200,240,96,0.1);
+    color: var(--accent);
+    border-color: rgba(200,240,96,0.3);
+  }
+  .btn-backup.save:hover { background: var(--accent); color: #0f0e11; }
+  .btn-backup.load {
+    background: rgba(123,94,167,0.1);
+    color: #b49de0;
+    border-color: rgba(123,94,167,0.3);
+  }
+  .btn-backup.load:hover { background: #7b5ea7; color: #fff; }
+  #backup-file-info {
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  #toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    color: var(--text);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 12px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 9999;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="site-title">Tablolar <span>— otomatik kaydedilir</span></div>
+  <button class="btn-new" onclick="yeniTablo()">+ Yeni Tablo Oluştur</button>
+</header>
+
+<div id="backup-bar">
+  <span>Yedek</span>
+  <button class="btn-backup save" onclick="yedegiIndir()">⬇ Yedek Al</button>
+  <button class="btn-backup load" onclick="document.getElementById('backup-input').click()">⬆ Geri Yükle</button>
+  <input type="file" id="backup-input" accept=".json" style="display:none" onchange="yedegiYukle(this)">
+  <span id="backup-file-info"></span>
+</div>
+<div id="tables-container"></div>
+<div id="toast">✓ Kaydedildi</div>
+
+<script>
+// ─── VERİ MODELİ ────────────────────────────────────────────────
+let tablolar = [];
+let sayac = 0;
+
+function yukle() {
+  try {
+    const raw = localStorage.getItem('tablolar_data');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      tablolar = parsed.tablolar || [];
+      sayac = parsed.sayac || 0;
+    }
+  } catch(e) {}
+}
+
+function kaydet() {
+  localStorage.setItem('tablolar_data', JSON.stringify({ tablolar, sayac }));
+}
+
+function veriGuncelle() {
+  // DOM'dan mevcut değerleri oku, tablolar[] güncelle
+  tablolar = [];
+  document.querySelectorAll('.tablo-wrap').forEach(wrap => {
+    const id = parseInt(wrap.dataset.id);
+    const baslik = wrap.querySelector('.baslik').value;
+    const satirlar = [];
+    wrap.querySelectorAll('tbody tr').forEach(tr => {
+      const inputs = tr.querySelectorAll('input');
+      satirlar.push({ metin: inputs[0].value, para: inputs[1].value, pasif: tr.classList.contains('passive') });
+    });
+    tablolar.push({ id, baslik, satirlar });
+  });
+  kaydet();
+}
+
+// ─── TABLO OLUŞTUR ───────────────────────────────────────────────
+function yeniTablo(veri) {
+  sayac++;
+  const id = veri ? veri.id : sayac;
+  const baslik = veri ? veri.baslik : '';
+  const satirlar = veri ? veri.satirlar : [{ metin: '', para: '' }, { metin: '', para: '' }];
+
+  const wrap = document.createElement('div');
+  wrap.className = 'tablo-wrap';
+  wrap.dataset.id = id;
+
+  wrap.innerHTML = `
+    <div class="tablo-header">
+      <input class="baslik" type="text" placeholder="Tablo Başlığı..." value="${escHtml(baslik)}" oninput="veriGuncelle()">
+      <button class="btn-kopyala-tablo" onclick="tabloKopyala(this)">KOPYALA</button>
+      <button class="btn-sil-tablo" onclick="tabloSil(this)">SİL</button>
+    </div>
+    <table class="tablo-body">
+      <thead>
+        <tr>
+          <th>Açıklama</th>
+          <th class="col-para">Tutar</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr>
+          <td class="lbl-toplam">TOPLAM</td>
+          <td class="val-toplam col-para">0,00 ₺</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  `;
+
+  document.getElementById('tables-container').appendChild(wrap);
+
+  const tbody = wrap.querySelector('tbody');
+  satirlar.forEach(s => satirEkle(tbody, s.metin, s.para, null, s.pasif));
+
+  if (!veri) kaydet();
+}
+
+function satirEkle(tbody, metin = '', para = '', sonraki = null, pasif = false) {
+  const tr = document.createElement('tr');
+  if (pasif) tr.classList.add('passive');
+  tr.innerHTML = `
+    <td><input type="text" placeholder="Açıklama..." value="${escHtml(metin)}" oninput="toplamGuncelle(this); veriGuncelle()"></td>
+    <td class="col-para"><input type="text" placeholder="0,00" value="${escHtml(para)}" oninput="toplamGuncelle(this); veriGuncelle()"></td>
+    <td class="col-actions">
+      <button class="row-btn pasif" title="Pasife al / Aktif et" onclick="satirPasif(this)">◌</button>
+      <button class="row-btn ekle" title="Alt satır ekle" onclick="satirEkleAlt(this)">＋</button>
+      <button class="row-btn sil" title="Satırı sil" onclick="satirSil(this)">✕</button>
+    </td>
+  `;
+  if (sonraki) {
+    tbody.insertBefore(tr, sonraki);
+  } else {
+    tbody.appendChild(tr);
+  }
+  toplamGuncelle(tr.querySelector('input'));
+}
+
+function satirEkleAlt(btn) {
+  const tr = btn.closest('tr');
+  const tbody = tr.closest('tbody');
+  const sonraki = tr.nextSibling;
+  satirEkle(tbody, '', '', sonraki);
+  veriGuncelle();
+}
+
+function satirPasif(btn) {
+  const tr = btn.closest('tr');
+  tr.classList.toggle('passive');
+  btn.title = tr.classList.contains('passive') ? 'Aktif et' : 'Pasife al';
+  toplamGuncelleTablo(tr.closest('table'));
+  veriGuncelle();
+}
+
+function satirSil(btn) {
+  const tr = btn.closest('tr');
+  const tbody = tr.closest('tbody');
+  tr.remove();
+  toplamGuncelleTablo(tbody.closest('table'));
+  veriGuncelle();
+}
+
+function tabloSil(btn) {
+  const wrap = btn.closest('.tablo-wrap');
+  wrap.style.opacity = '0';
+  wrap.style.transform = 'scale(0.97)';
+  wrap.style.transition = 'all 0.2s';
+  setTimeout(() => {
+    wrap.remove();
+    veriGuncelle();
+  }, 200);
+}
+
+// ─── TOPLAM ─────────────────────────────────────────────────────
+function parsePara(str) {
+  if (!str) return 0;
+  // virgülü nokta yap, diğer karakterleri temizle
+  const temiz = str.replace(/[^\d,.-]/g, '').replace(',', '.');
+  return parseFloat(temiz) || 0;
+}
+
+function formatPara(val) {
+  return val.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+}
+
+function toplamGuncelle(input) {
+  const tablo = input.closest('table');
+  toplamGuncelleTablo(tablo);
+}
+
+function toplamGuncelleTablo(tablo) {
+  let toplam = 0;
+  tablo.querySelectorAll('tbody tr:not(.passive) td.col-para input').forEach(inp => {
+    toplam += parsePara(inp.value);
+  });
+  tablo.querySelector('tfoot .val-toplam').textContent = formatPara(toplam);
+}
+
+// ─── YARDIMCI ───────────────────────────────────────────────────
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function toastGoster(msg) {
+  const t = document.getElementById('toast');
+  if (msg) t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => { t.classList.remove('show'); t.textContent = '✓ Kaydedildi'; }, 2000);
+}
+
+// ─── OTOMATIK KAYIT ─────────────────────────────────────────────
+window.addEventListener('beforeunload', () => {
+  veriGuncelle();
+});
+
+// Ayrıca düzenli aralıklarla da kaydet
+setInterval(() => { veriGuncelle(); }, 5000);
+
+// ─── KOPYALA ────────────────────────────────────────────────────
+function tabloKopyala(btn) {
+  const wrap = btn.closest('.tablo-wrap');
+  const baslikEl = wrap.querySelector('.baslik');
+  const satirlar = [];
+  wrap.querySelectorAll('tbody tr').forEach(tr => {
+    const inputs = tr.querySelectorAll('input');
+    satirlar.push({ metin: inputs[0].value, para: inputs[1].value, pasif: tr.classList.contains('passive') });
+  });
+  const kopyaVeri = {
+    id: ++sayac,
+    baslik: baslikEl.value ? baslikEl.value + ' (Kopya)' : '(Kopya)',
+    satirlar
+  };
+  yeniTablo(kopyaVeri);
+  // insert after current wrap
+  const container = document.getElementById('tables-container');
+  const newWrap = container.lastElementChild;
+  container.insertBefore(newWrap, wrap.nextSibling);
+  veriGuncelle();
+}
+
+// ─── YEDEKLEME ──────────────────────────────────────────────────
+function yedegiIndir() {
+  veriGuncelle();
+  const data = localStorage.getItem('tablolar_data') || '{}';
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const now = new Date();
+  const tarih = now.toLocaleDateString('tr-TR').replace(/\./g,'-') + '_' + now.toLocaleTimeString('tr-TR', {hour:'2-digit',minute:'2-digit'}).replace(':','-');
+  a.href = url;
+  a.download = `tablolar_yedek_${tarih}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toastGoster('⬇ Yedek indirildi');
+}
+
+function yedegiYukle(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('backup-file-info').textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.tablolar) throw new Error();
+      if (!confirm(`"${file.name}" dosyasından ${parsed.tablolar.length} tablo yüklenecek. Mevcut tablolar silinecek. Devam?`)) return;
+      localStorage.setItem('tablolar_data', e.target.result);
+      tablolar = parsed.tablolar;
+      sayac = parsed.sayac || 0;
+      document.getElementById('tables-container').innerHTML = '';
+      tablolar.forEach(t => yeniTablo(t));
+      toastGoster('⬆ Yedek geri yüklendi');
+    } catch(err) {
+      alert('Geçersiz yedek dosyası!');
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+// ─── BAŞLANGIÇ ──────────────────────────────────────────────────
+yukle();
+
+if (tablolar.length === 0) {
+  yeniTablo(); // ilk açılışta boş bir tablo
+} else {
+  tablolar.forEach(t => yeniTablo(t));
+}
+</script>
+</body>
+</html>
